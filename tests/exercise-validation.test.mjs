@@ -219,6 +219,29 @@ test('step one requires a completed architecture plan', () => {
   assert.doesNotThrow(() => checks['step1-architecture'](root));
 });
 
+test('step one accepts detailed architecture sections instead of filled summary lines', () => {
+  const root = copyAll();
+  const architecture = path.join(root, 'docs/architecture.md');
+  const original = fs.readFileSync(architecture, 'utf8');
+  const sections = [
+    '### Data tier (Mongoose schemas)\n\n**User schema**\n- Validate required fields.',
+    '### Logic tier (Express routes and services)\n\nUse routes and services for API behavior.',
+    '**Activity endpoints:**\n- Validate and store activities.',
+    '**Team endpoints:**\n- Validate and create teams.',
+    '**Leaderboard service:**\n- Rank teams by total points.',
+    '**Workout suggestions service:**\n- Match workouts to users.',
+    '### Presentation tier (React pages and components)\n\nRender accessible React pages.',
+  ];
+  fs.writeFileSync(architecture, `${original}\n${sections.join('\n\n')}\n`);
+  assert.doesNotThrow(() => checks['step1-architecture'](root));
+  for (const section of sections) {
+    fs.writeFileSync(architecture, `${original}\n${sections.filter((item) => item !== section).join('\n\n')}\n`);
+    assert.throws(() => checks['step1-architecture'](root), /Architecture plan must complete/);
+  }
+  fs.writeFileSync(architecture, `${original}\n${sections.map((section) => section.split('\n')[0]).join('\n')}\n`);
+  assert.throws(() => checks['step1-architecture'](root), /Architecture plan must complete/);
+});
+
 test('data grader rejects placeholder seed script', () => {
   const root = copyAll();
   assert.throws(() => checks['step2-data'](root), /required validation|placeholder/);
