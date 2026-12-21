@@ -44,15 +44,30 @@ const contractRuns = {
 function containsAll(text, words, context) {
   for (const word of words) assertValid(new RegExp(word, 'i').test(text), `${context} must mention ${word}`);
 }
-function hasNonBlankValue(text, label) {
+function hasNonBlankValue(text, label, heading, tier = false) {
   const match = text.match(new RegExp(`^- ${label}:[ \t]*(\\S.*)$`, 'im'));
-  assertValid(match && match[1].trim().length > 8, `Architecture plan must complete ${label}`);
+  const section = text.match(new RegExp(
+    tier
+      ? `^#{2,6}[ \\t]+${heading}(?:[ \\t]*\\([^\\r\\n]*\\))?[ \\t]*\\r?$([\\s\\S]*?)(?=^#{1,6}[ \\t]+|(?![\\s\\S]))`
+      : `^\\*\\*${heading}:\\*\\*[ \\t]*\\r?$([\\s\\S]*?)(?=^#{1,6}[ \\t]+|^\\*\\*[^\\r\\n]+\\*\\*[ \\t]*\\r?$|(?![\\s\\S]))`,
+    'im',
+  ));
+  const body = section?.[1].replace(/^\s*\*\*[^\r\n]+\*\*\s*$/gm, '').trim();
+  assertValid((match && match[1].trim().length > 8) || (body && body.length > 8), `Architecture plan must complete ${label}`);
 }
 export const checks = {
   'step1-architecture': (root) => {
     const architecture = readText(root, 'docs/architecture.md');
     containsAll(architecture, ['Presentation tier', 'Logic tier', 'Data tier', '8000', '5173', '27017', 'Activity tracking', 'Teams', 'Leaderboard', 'Workout suggestions'], 'Architecture document');
-    for (const label of ['Presentation tier decision', 'Logic tier decision', 'Data tier decision', 'Activity tracking approach', 'Team management approach', 'Leaderboard approach', 'Workout suggestions approach']) hasNonBlankValue(architecture, label);
+    for (const [label, heading, tier] of [
+      ['Presentation tier decision', 'Presentation tier', true],
+      ['Logic tier decision', 'Logic tier', true],
+      ['Data tier decision', 'Data tier', true],
+      ['Activity tracking approach', 'Activity endpoints'],
+      ['Team management approach', 'Team endpoints'],
+      ['Leaderboard approach', 'Leaderboard service'],
+      ['Workout suggestions approach', 'Workout suggestions service'],
+    ]) hasNonBlankValue(architecture, label, heading, tier);
     containsAll(architecture, ['npm run test:data --prefix octofit-tracker/backend', 'npm run test:api --prefix octofit-tracker/backend', 'npm test --prefix octofit-tracker/frontend'], 'Test plan');
   },
   'step2-data': (root) => {
