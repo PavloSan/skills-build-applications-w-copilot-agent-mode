@@ -28,6 +28,16 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 ## Implementation decisions
 
+Record your plan here before editing code.
+
+- Presentation tier decision:
+- Logic tier decision:
+- Data tier decision:
+- Activity tracking approach:
+- Team management approach:
+- Leaderboard approach:
+- Workout suggestions approach:
+
 ### Data tier (Mongoose schemas)
 
 **User schema** (`octofit-tracker/backend/src/models/User.ts`):
@@ -90,6 +100,14 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 - Responsive design: Bootstrap classes for mobile/tablet/desktop layouts
 
 ## Test plan
+
+Record the commands you run and what each failure means.
+
+- Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
+- API command: `npm run test:api --prefix octofit-tracker/backend`
+- Frontend command: `npm test --prefix octofit-tracker/frontend`
+- Backend build command: `npm run build --prefix octofit-tracker/backend`
+- Frontend build command: `npm run build --prefix octofit-tracker/frontend`
 
 ### Phase 1: Data tier (unit tests for schemas)
 **Command:** `npm run test:data --prefix octofit-tracker/backend`
